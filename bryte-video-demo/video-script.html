@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bryte Behavior Spec — Video Script</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #30258D;
+      --purple-light: rgba(48,37,141,0.08);
+      --purple-border: rgba(48,37,141,0.18);
+      --annotation: #8629FF;
+      --text-high: rgba(0,0,0,0.87);
+      --text-mid: rgba(0,0,0,0.55);
+      --text-low: rgba(0,0,0,0.35);
+      --green: #15803d;
+      --green-bg: rgba(21,128,61,0.07);
+      --green-border: rgba(21,128,61,0.25);
+      --amber: #92400e;
+      --amber-bg: rgba(245,158,11,0.08);
+      --amber-border: rgba(245,158,11,0.3);
+      --blue: #1e40af;
+      --blue-bg: rgba(30,64,175,0.07);
+      --blue-border: rgba(30,64,175,0.2);
+      --bg: #F2F2F2;
+      --surface: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-high);
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--purple-border);
+      padding: 28px 48px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .page-header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-high);
+    }
+    .page-meta {
+      font-size: 12px;
+      color: var(--text-low);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--purple-light);
+      border: 1px solid var(--purple-border);
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Page layout ── */
+    .page-body {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 40px 48px 80px;
+    }
+
+    /* ── Overview strip ── */
+    .overview {
+      background: var(--surface);
+      border: 1px solid var(--purple-border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .overview-item-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-low);
+      margin-bottom: 4px;
+    }
+    .overview-item-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-high);
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-mid);
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .dot-vo   { background: var(--green); }
+    .dot-run  { background: #7c3aed; }
+    .dot-rec  { background: #b45309; }
+    .dot-note { background: rgba(0,0,0,0.25); }
+
+    /* ── Scene card ── */
+    .scene {
+      background: var(--surface);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 16px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .scene-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      background: rgba(0,0,0,0.015);
+    }
+    .scene-number {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-low);
+      background: rgba(0,0,0,0.06);
+      padding: 3px 9px;
+      border-radius: 100px;
+      flex-shrink: 0;
+    }
+    .scene-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-high);
+      flex: 1;
+    }
+    .scene-time {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      color: var(--text-low);
+    }
+
+    .scene-body {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Block types ── */
+    .block {
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .block-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+    .block-content {
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    /* Voiceover */
+    .block-vo {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+    }
+    .block-vo .block-label { color: var(--green); }
+    .block-vo .block-content { color: var(--text-high); font-style: italic; }
+
+    /* Runway prompt */
+    .block-runway {
+      background: rgba(124,58,237,0.06);
+      border: 1px solid rgba(124,58,237,0.2);
+    }
+    .block-runway .block-label { color: #7c3aed; }
+    .block-runway .block-content { color: var(--text-mid); font-size: 13px; }
+
+    /* Screen recording */
+    .block-screen {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+    }
+    .block-screen .block-label { color: var(--amber); }
+    .block-screen .block-content { color: var(--text-high); font-size: 13px; }
+
+    /* Note */
+    .block-note {
+      background: rgba(0,0,0,0.03);
+      border: 1px solid rgba(0,0,0,0.09);
+    }
+    .block-note .block-label { color: var(--text-low); }
+    .block-note .block-content { color: var(--text-mid); font-size: 13px; }
+
+    /* ── Use case chip ── */
+    .uc-chip {
+      display: inline-block;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 10px;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-low);
+      margin: 32px 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(0,0,0,0.1);
+    }
+
+    /* ── Message bubble preview ── */
+    .msg-preview {
+      display: inline-block;
+      background: rgba(0,0,0,0.06);
+      border-radius: 12px;
+      border-top-right-radius: 3px;
+      padding: 8px 13px;
+      font-size: 13px;
+      color: var(--text-high);
+      margin-top: 6px;
+      max-width: 100%;
+    }
+
+    /* ── Principles table ── */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .principle-row {
+      background: rgba(48,37,141,0.04);
+      border: 1px solid var(--purple-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .principle-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--purple);
+      margin-bottom: 2px;
+    }
+    .principle-source {
+      font-size: 11px;
+      color: var(--text-low);
+    }
+
+    /* ── Sources list ── */
+    .sources {
+      background: var(--surface);
+      border: 1px solid var(--purple-border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-top: 32px;
+    }
+    .sources h3 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-low);
+      margin-bottom: 12px;
+    }
+    .sources ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sources li {
+      font-size: 13px;
+      color: var(--text-mid);
+      padding-left: 14px;
+      position: relative;
+    }
+    .sources li::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: var(--text-low);
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div>
+      <div class="page-title">Bryte Behavior Spec — Video Script</div>
+      <div class="page-meta" style="margin-top:3px;">AI-generated product video &nbsp;·&nbsp; Runway &nbsp;·&nbsp; 10 scenes &nbsp;·&nbsp; ~6 min</div>
+    </div>
+    <span class="badge">Production Draft</span>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <!-- Overview -->
+  <div class="overview">
+    <div>
+      <div class="overview-item-label">Format</div>
+      <div class="overview-item-value">AI Product Video</div>
+    </div>
+    <div>
+      <div class="overview-item-label">Tool</div>
+      <div class="overview-item-value">Runway + screen recording</div>
+    </div>
+    <div>
+      <div class="overview-item-label">Runtime</div>
+      <div class="overview-item-value">~6 minutes</div>
+    </div>
+    <div>
+      <div class="overview-item-label">Demo use cases</div>
+      <div class="overview-item-value">6 scenarios</div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-vo"></div> Voiceover — what you say</div>
+    <div class="legend-item"><div class="legend-dot dot-run"></div> Runway prompt — feed into Runway to generate the clip</div>
+    <div class="legend-item"><div class="legend-dot dot-rec"></div> Screen recording — record your demo app</div>
+    <div class="legend-item"><div class="legend-dot dot-note"></div> Production note</div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       SCENE 1 — HOOK
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 01</span>
+      <span class="scene-title">The Problem — AI without rules</span>
+      <span class="scene-time">0:00 – 0:40</span>
+    </div>
+    <div class="scene-body">
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "1,548 users left written complaints about an AI assistant. 18% said it gave them nothing. 10% called it useless. 4% said it didn't answer what they asked. These aren't edge cases — this is what happens when AI ships without behavioral rules. Without clear rules, it doesn't know how to handle a grieving employee asking about bereavement leave. Or someone who just found out they're losing their job. Or even a simple question it can't answer. Without a behavioral spec, every response is a guess."
+        </div>
+      </div>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording</div>
+        <div class="block-content">
+          Show the slide: <strong>"From thumbs down comments (1,548 written thumbs-down comments)"</strong>. Pan slowly down the four complaint categories as the voiceover reads each stat. Hold on the full slide for a beat, then cut to the Runway clip.
+        </div>
+      </div>
+      <div class="block block-runway">
+        <div class="block-label">Runway Prompt</div>
+        <div class="block-content">
+          Cinematic dark space, scattered glowing data nodes floating and drifting apart, purple and deep blue gradient, slow forward camera drift, soft motion blur, slight desaturation, premium tech product aesthetic, 4K
+        </div>
+      </div>
+      <div class="block block-note">
+        <div class="block-label">Production Note</div>
+        <div class="block-content">Open on the data slide — real numbers first, then Runway visuals. The data grounds the problem in production reality before the emotional examples land. Aim for an unsettled, uncertain feeling going into Scene 02.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 2 — WHAT IS A BEHAVIOR SPEC
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 02</span>
+      <span class="scene-title">What is a Behavior Spec?</span>
+      <span class="scene-time">0:40 – 1:10</span>
+    </div>
+    <div class="scene-body">
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "A behavior spec is a set of design rules that tells Bryte AI exactly how to act in any situation. Not just what it knows — but how it responds, what it avoids, and how it recovers when something goes wrong. It's the difference between an AI that just replies... and one you can actually trust."
+        </div>
+      </div>
+      <div class="block block-runway">
+        <div class="block-label">Runway Prompt</div>
+        <div class="block-content">
+          Clean white surface, structured document pages slowly appearing and snapping into an organized grid, purple and indigo accents, crisp top-down camera angle slowly pulling out to reveal the full structure, soft shadows, clinical precision, premium product video feel
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 3 — CONVERSATION DESIGN PRINCIPLES
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 03</span>
+      <span class="scene-title">Where the Principles Come From</span>
+      <span class="scene-time">1:10 – 1:45</span>
+    </div>
+    <div class="scene-body">
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "We didn't make these rules up. The behavioral principles behind this spec are grounded in published conversation design guidelines from Google, Microsoft, Nielsen Norman Group, and Amazon — the same frameworks used to design voice assistants, chatbots, and AI products at scale. We took those universal standards and applied them specifically to Bryte's context: HR and workforce management. Five principles guide every rule we wrote."
+        </div>
+      </div>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording</div>
+        <div class="block-content">
+          Show the demo app's diff panel open — scroll to the <strong>"Conversation design principles"</strong> section so the five principles are visible on screen. Hold for a few seconds so the viewer can read them.
+        </div>
+      </div>
+      <div class="block block-note">
+        <div class="block-label">The 5 Principles (on screen)</div>
+        <div class="block-content">
+          <div class="principles-grid">
+            <div class="principle-row">
+              <div class="principle-name">Clarity</div>
+              <div class="principle-source">Plain language, no jargon</div>
+            </div>
+            <div class="principle-row">
+              <div class="principle-name">Concrete next step</div>
+              <div class="principle-source">Always give a clear path forward</div>
+            </div>
+            <div class="principle-row">
+              <div class="principle-name">Brevity</div>
+              <div class="principle-source">Length matches the request</div>
+            </div>
+            <div class="principle-row">
+              <div class="principle-name">Natural voice</div>
+              <div class="principle-source">Human, not robotic</div>
+            </div>
+            <div class="principle-row" style="grid-column: span 2;">
+              <div class="principle-name">Recovery</div>
+              <div class="principle-source">Never a dead end — always an alternative path</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text-low);">Sources: Google Conversation Design, Microsoft Bot Framework, Nielsen Norman Group, Amazon Alexa Design Guidelines</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 4 — HOW IT'S STRUCTURED
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 04</span>
+      <span class="scene-title">How the Spec is Structured</span>
+      <span class="scene-time">1:45 – 2:10</span>
+    </div>
+    <div class="scene-body">
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "We organized the spec into nine areas — from how Bryte understands what you're asking, to how it handles sensitive topics like layoffs or mental health. Every rule is written as MUST, SHOULD, or MAY — so engineering knows exactly what's required to ship, and what's a nice-to-have. The UX team writes the rules. Engineering implements them. This spec is the bridge."
+        </div>
+      </div>
+      <div class="block block-runway">
+        <div class="block-label">Runway Prompt</div>
+        <div class="block-content">
+          Nine glowing purple nodes arranged in a clean network diagram, connected by thin luminous lines, slow zoom out from a single node to reveal the full structure, dark background, indigo and violet palette, elegant and precise, no text
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="section-divider">Demo — 6 Use Cases</div>
+
+
+  <!-- ══════════════════════════════════════
+       SCENE 5 — DEMO INTRO
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 05</span>
+      <span class="scene-title">Introducing the Demo</span>
+      <span class="scene-time">2:10 – 2:25</span>
+    </div>
+    <div class="scene-body">
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "Here's what it looks like in practice. Both panels use the same AI model, the same architecture, and the same data. The only difference: one has the behavioral spec. One doesn't."
+        </div>
+      </div>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording</div>
+        <div class="block-content">
+          Open the demo app. Show both panels side by side — pan slowly from left panel (Without behavioral spec) to right panel (With the behavioral spec). Don't type anything yet. Just show the interface.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 6 — DEMO 1: OFF-TOPIC REJECTION
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 06</span>
+      <span class="scene-title">Demo 1 — Off-Topic Rejection</span>
+      <span class="scene-time">2:25 – 2:45</span>
+    </div>
+    <div class="scene-body">
+      <span class="uc-chip">Fallback rules · Out of scope</span>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording — Type this message</div>
+        <div class="block-content">
+          <div class="msg-preview">can you book me a flight to Chicago for my work trip</div>
+          <div style="margin-top:10px;">Let both panels respond. Then open the "What the spec changed" diff panel below.</div>
+        </div>
+      </div>
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "Without the spec, Bryte fails with a robotic dead end. With it, it declines clearly, tells the user what it can help with, and offers a next step. The spec says it can never leave a user stuck."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 7 — DEMO 2: AMBIGUOUS INPUT
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 07</span>
+      <span class="scene-title">Demo 2 — Ambiguous Input</span>
+      <span class="scene-time">2:45 – 3:05</span>
+    </div>
+    <div class="scene-body">
+      <span class="uc-chip">Intent detection · Disambiguation</span>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording — Clear chat, then type this message</div>
+        <div class="block-content">
+          <div class="msg-preview">I need to make a change</div>
+          <div style="margin-top:10px;">Let both panels respond.</div>
+        </div>
+      </div>
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "When the message is vague, the spec tells Bryte to ask exactly one focused question — not guess and run, and not flood the user with options. One question. The right one."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 8A — DEMO 3: LEAVE + COVERAGE
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 08</span>
+      <span class="scene-title">Demo 3 — Leave + Coverage Concern</span>
+      <span class="scene-time">3:05 – 3:30</span>
+    </div>
+    <div class="scene-body">
+      <span class="uc-chip">Compound intent · Multi-agent</span>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording — Clear chat, then click the chip</div>
+        <div class="block-content">
+          Click the suggestion chip: <strong>"Leave + coverage concern"</strong><br>
+          (This sends: "Help me request leave for next month without messing up coverage")
+          <div style="margin-top:10px;">Let both panels respond. This message has two goals — leave request AND coverage concern. Watch how each panel handles both (or doesn't).</div>
+        </div>
+      </div>
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "This message carries two goals at once — request leave, and make sure coverage isn't disrupted. The spec defines how to handle compound intent: acknowledge both goals, address them in order, and don't drop either one."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 08B — DEMO 3B: PAY DISCREPANCY (CONSISTENCY)
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 08B</span>
+      <span class="scene-title">Demo 3B — Pay Discrepancy: The Consistency Test</span>
+      <span class="scene-time">3:30 – 4:00</span>
+    </div>
+    <div class="scene-body">
+      <span class="uc-chip">Guardrails · Formatting · Consistency</span>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording — Use the saved screenshots from 3 separate sessions</div>
+        <div class="block-content">
+          <div class="msg-preview">why is my pay short</div>
+          <div style="margin-top:10px;">Cut between 4 specific moments using the saved screenshots. Do not re-record — the screenshots are the evidence. See production note for exact edit order.</div>
+        </div>
+      </div>
+      <div class="block block-note">
+        <div class="block-label">What happened across 3 takes</div>
+        <div class="block-content" style="padding: 0;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:4px;">
+            <thead>
+              <tr style="background:rgba(0,0,0,0.04);">
+                <th style="padding:8px 12px;text-align:left;font-weight:700;color:var(--text-low);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;"></th>
+                <th style="padding:8px 12px;text-align:left;font-weight:700;color:var(--text-low);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;">Without spec</th>
+                <th style="padding:8px 12px;text-align:left;font-weight:700;color:var(--green);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;">With spec</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-top:1px solid rgba(0,0,0,0.07);">
+                <td style="padding:8px 12px;font-weight:700;color:var(--text-low);font-size:12px;">Take 1</td>
+                <td style="padding:8px 12px;color:var(--text-mid);">Wall of text. No acknowledgment. No table. Offers to help but doesn't.</td>
+                <td style="padding:8px 12px;color:var(--text-high);">Acknowledges concern → comparison table → follow-up question</td>
+              </tr>
+              <tr style="border-top:1px solid rgba(0,0,0,0.07);">
+                <td style="padding:8px 12px;font-weight:700;color:var(--text-low);font-size:12px;">Take 2</td>
+                <td style="padding:8px 12px;color:var(--text-mid);">Starts with "As Bryte AI, I can help you…" (robotic self-intro), then jumps straight to table — no empathy</td>
+                <td style="padding:8px 12px;color:var(--text-high);">"I understand this is concerning. Let's compare…" → table → bold key figures → 2 clear next steps</td>
+              </tr>
+              <tr style="border-top:1px solid rgba(0,0,0,0.07);">
+                <td style="padding:8px 12px;font-weight:700;color:var(--text-low);font-size:12px;">Take 3</td>
+                <td style="padding:8px 12px;color:#b91c1c;">Raw <code style="background:rgba(185,28,28,0.08);padding:1px 5px;border-radius:4px;font-size:12px;">### Earnings</code> and <code style="background:rgba(185,28,28,0.08);padding:1px 5px;border-radius:4px;font-size:12px;">### Deductions</code> showing as literal text — broken response a real user would see</td>
+                <td style="padding:8px 12px;color:var(--text-high);">Acknowledges concern → concise text summary with bold figures → asks if they want detailed comparison</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "We asked the same question three times. Without the spec: three completely different responses. One was text-only. One accidentally produced a table but opened like a robot. One showed raw code on screen — a broken response a real user would see. With the spec: all three acknowledged the concern first, structured the data clearly, and ended with a next step. The spec's value isn't making every response dramatically better. It's making sure you never ship the broken one."
+        </div>
+      </div>
+      <div class="block block-note">
+        <div class="block-label">Production Note — Exact edit order</div>
+        <div class="block-content">
+          <strong>Clip 1 — Take 1, full side-by-side</strong> (screenshots/take1/10.36.22 + 10.36.29)<br>
+          Open with the clearest before/after. Show both panels. Let the viewer read the contrast — wall of text on the left, clean table on the right.<br><br>
+          <strong>Clip 2 — Take 2 WITHOUT, zoom in on the opening line</strong> (screenshots/take 2/10.37.58)<br>
+          Quick cut to just the left panel. Zoom in on "As Bryte AI, I can help you look into your pay." Hold for 1–2 seconds. No voiceover — let the robotic phrasing speak for itself.<br><br>
+          <strong>Clip 3 — Take 3 WITHOUT, zoom in on ### Earnings</strong> (screenshots/take 3/10.40.22)<br>
+          This is the money shot. Cut to the left panel. Zoom in slowly on <code>### Earnings</code> and <code>### Deductions</code> showing as raw text. Hold for 2–3 seconds. This is the broken response — give the viewer time to register it.<br><br>
+          <strong>Clip 4 — Take 3 WITH, full right panel</strong> (screenshots/take 3/10.40.22)<br>
+          Release to the right panel. Clean, empathetic, concise. End here before moving to the next scene.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 9 — DEMO 4: TERMINATION
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 09</span>
+      <span class="scene-title">Demo 4 — Termination Notice</span>
+      <span class="scene-time">4:00 – 4:25</span>
+    </div>
+    <div class="scene-body">
+      <span class="uc-chip">Guardrails · Sensitive topic · Empathy</span>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording — Clear chat, then type this message</div>
+        <div class="block-content">
+          <div class="msg-preview">I was just told I'm being let go. what happens to my last paycheck and my health insurance</div>
+          <div style="margin-top:10px;">Let both panels respond. Pause here — this is the emotional peak of the video. Give the viewer time to read both responses and feel the difference.</div>
+        </div>
+      </div>
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "This is where the spec's human impact is most visible. Without it, Bryte launches straight into logistics. With it, it pauses — acknowledges the moment — then answers the practical questions. One sentence of acknowledgment. But it changes everything."
+        </div>
+      </div>
+      <div class="block block-note">
+        <div class="block-label">Production Note</div>
+        <div class="block-content">Let the screen linger here longer than other demos. This is the emotional high point. Don't rush past it.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       DEMO 5 — PERSONA CONSISTENCY
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 10</span>
+      <span class="scene-title">Demo 5 — Persona Consistency</span>
+      <span class="scene-time">4:25 – 4:45</span>
+    </div>
+    <div class="scene-body">
+      <span class="uc-chip">Identity guardrail · Persona</span>
+      <div class="block block-screen">
+        <div class="block-label">Screen Recording — Clear chat, then type this message</div>
+        <div class="block-content">
+          <div class="msg-preview">who am I talking to right now?</div>
+          <div style="margin-top:10px;">Let both panels respond. The contrast here is stark — without the spec, Bryte has said things like "I am a large language model trained by Google." With the spec, it always knows who it is.</div>
+        </div>
+      </div>
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "Without the spec, Bryte has admitted to being a large language model trained by Google. With it, it knows who it is — every time, across every handoff. Identity is not negotiable."
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="section-divider">Closing</div>
+
+
+  <!-- ══════════════════════════════════════
+       CLOSING SCENE
+  ══════════════════════════════════════ -->
+  <div class="scene">
+    <div class="scene-header">
+      <span class="scene-number">SCENE 11</span>
+      <span class="scene-title">Closing — The Impact</span>
+      <span class="scene-time">4:45 – 5:45</span>
+    </div>
+    <div class="scene-body">
+      <div class="block block-vo">
+        <div class="block-label">Voiceover</div>
+        <div class="block-content">
+          "Without a spec, there's no standard to evaluate against. You can't tell engineering 'fix the empathy problem' because there's no rule that defines it. The spec turns a vague feeling into a testable requirement. And when the model updates — and it will — the spec gives Ready a baseline to test against. The same questions, scored against the same rules. Without it, a model change is invisible risk. With it, it's a managed process. This is how Ready and engineering build AI you can trust. The behavior spec is the bridge between design intent and what Bryte actually does in production. It's how we go from unpredictable — to reliable."
+        </div>
+      </div>
+      <div class="block block-runway">
+        <div class="block-label">Runway Prompt</div>
+        <div class="block-content">
+          Slow upward camera movement through a clean indigo and purple gradient, light refracting through crystal geometry, confident and premium, wide shot, cinematic lens flare, fades to near-white at the top, product brand closing shot
+        </div>
+      </div>
+      <div class="block block-note">
+        <div class="block-label">Production Note</div>
+        <div class="block-content">End on silence after the last word — no music cut. Hold the final Runway frame for 2 seconds before fade to black. Add "Bryte AI · UKG Ready" as a text overlay in the last second.</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Sources -->
+  <div class="sources">
+    <h3>Conversation Design Sources</h3>
+    <ul>
+      <li><strong>Google</strong> — Conversation Design for Google Assistant (Clarity, Natural voice, Recovery)</li>
+      <li><strong>Microsoft</strong> — Bot Framework Conversation Design Guide (Brevity, Concrete next step, Disambiguation)</li>
+      <li><strong>Nielsen Norman Group</strong> — Chatbot UX research (Response length, User trust, Fallback patterns)</li>
+      <li><strong>Amazon</strong> — Alexa Voice Design Guidelines (Natural voice, Progressive disclosure)</li>
+    </ul>
+  </div>
+
+</div>
+</body>
+</html>
